@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>بوابة التقارير الأمنية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --primary: #1e3a8a; --accent: #3b82f6; --bg: #f3f4f6; --text: #1f2937; --danger: #ef4444; --success: #10b981; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+  body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 10px; padding-bottom: 100px; user-select: none; }
+  
+  /* الحاوية الرئيسية */
+  .container { max-width: 600px; margin: auto; background: #fff; padding: 15px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-top: 5px solid var(--primary); min-height: 85vh; }
+  
+  /* القائمة */
+  .menu-grid { display: grid; gap: 12px; margin-top: 20px; }
+  .menu-btn { background: #fff; border: 2px solid #e5e7eb; padding: 20px; border-radius: 12px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: 0.1s; }
+  .menu-btn:active { background: #f0f9ff; border-color: var(--accent); transform: scale(0.98); }
+  .menu-icon { font-size: 2.5rem; }
+  .menu-title { font-weight: bold; color: var(--primary); font-size: 1.1rem; }
+  
+  /* الأقسام */
+  .section-view { display: none; }
+  .section-view.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  .back-btn { width: 100%; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 12px; border-radius: 10px; font-weight: bold; margin-bottom: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .back-btn:active { background: #e2e8f0; }
+
+  /* العناوين والحقول */
+  .header-title { text-align: center; color: var(--primary); font-weight: bold; font-size: 1.3rem; margin-bottom: 15px; }
+  label { display: block; font-weight: bold; margin-top: 15px; font-size: 0.9rem; color: #374151; }
+  input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: 1rem; background: #fff; -webkit-appearance: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+  
+  .row-select { display: flex; gap: 10px; } .row-select > div { flex: 1; }
+
+  /* القوائم والعدادات */
+  .item-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px dashed #e5e7eb; }
+  .del-btn { background: none; border: none; color: #ef4444; font-size: 1.5rem; padding: 0 10px; cursor: pointer; }
+  .item-name { flex: 1; font-weight: 500; font-size: 0.95rem; }
+  
+  .controls { display: flex; gap: 8px; align-items: center; background: #f8fafc; padding: 4px; border-radius: 20px; border: 1px solid #e2e8f0; }
+  .btn-c { width: 30px; height: 30px; border-radius: 50%; border: none; font-weight: bold; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .btn-minus { background: #fee2e2; color: #ef4444; } 
+  .btn-plus { background: #dcfce7; color: #16a34a; }
+  .val-c { width: 25px; text-align: center; font-weight: bold; }
+  .custom-chk { width: 24px; height: 24px; }
+
+  .add-box { display: flex; gap: 8px; margin-top: 15px; background: #f1f5f9; padding: 8px; border-radius: 10px; }
+  .add-btn { background: var(--accent); color: white; border: none; padding: 0 15px; border-radius: 8px; font-weight: bold; }
+
+  /* الزر العائم */
+  .action-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #fff; padding: 15px; border-top: 1px solid #eee; display: none; justify-content: center; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); z-index: 100; }
+  .action-bar.show { display: flex; }
+  .big-btn { width: 100%; max-width: 500px; background: var(--primary); color: white; border: none; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2); }
+  .big-btn:active { background: #172554; transform: scale(0.98); }
+
+  .alert { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: white; padding: 10px 20px; border-radius: 30px; font-weight: bold; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 200; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+  .alert.show { opacity: 1; top: 30px; }
+  
+  .copy-txt { text-align: center; margin-top: 30px; font-size: 12px; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<div id="alertBox" class="alert">✅ تم نسخ التقرير!</div>
+
+<div class="container">
+  
+  <div id="mainMenu" class="section-view active">
+    <div class="header-title">🛡️ بوابة التقارير الأمنية</div>
+    
+    <div class="menu-grid">
+      <div class="menu-btn" onclick="App.nav('shift')">
+        <span class="menu-icon">📋</span>
+        <span class="menu-title">تقرير استلام وردية</span>
+      </div>
+      <div class="menu-btn" onclick="App.nav('rain')">
+        <span class="menu-icon">🌧️</span>
+        <span class="menu-title">تقرير الحالة المطرية</span>
+      </div>
+      <div class="menu-btn" onclick="App.nav('visit')">
+        <span class="menu-icon">✒️</span>
+        <span class="menu-title">تقرير زيارة تفتيشية</span>
+      </div>
+    </div>
+    <div class="copy-txt">© 2026 خالد الجهني | 117825</div>
+  </div>
+
+  <div id="shift" class="section-view">
+    <button class="back-btn" onclick="App.nav('mainMenu')">🏠 القائمة الرئيسية</button>
+    <div class="header-title">تقرير استلام - الوردية</div>
+    
+    <div class="row-select">
+      <div><label>الوردية:</label><select id="s_shift"><option>الأولى</option><option selected>الثانية</option><option>الثالثة</option><option>الرابعة</option></select></div>
+      <div><label>الفترة:</label><select id="s_period"><option>الصباحية ☀️</option><option>المسائية 🌑</option></select></div>
+    </div>
+
+    <label>👥 القوة البشرية:</label>
+    <div class="item-row"><span class="item-name">العدد الكلي</span><div class="controls"><button class="btn-c btn-minus" onclick="App.cnt('s_tot',-1)">-</button><span id="s_tot" class="val-c">3</span><button class="btn-c btn-plus" onclick="App.cnt('s_tot',1)">+</button></div></div>
+    <div class="item-row"><span class="item-name">التواجد الفعلي</span><div class="controls"><button class="btn-c btn-minus" onclick="App.cnt('s_pre',-1)">-</button><span id="s_pre" class="val-c">2</span><button class="btn-c btn-plus" onclick="App.cnt('s_pre',1)">+</button></div></div>
+    <input type="text" id="s_pNames" placeholder="أسماء المتواجدين...">
+    
+    <div class="item-row"><span class="item-name">غياب / إجازة</span><div class="controls"><button class="btn-c btn-minus" onclick="App.cnt('s_abs',-1)">-</button><span id="s_abs" class="val-c">1</span><button class="btn-c btn-plus" onclick="App.cnt('s_abs',1)">+</button></div></div>
+    <input type="text" id="s_aNames" placeholder="أسماء الغائبين...">
+
+    <label>📍 عهد الموقع:</label>
+    <div id="siteList"></div>
+    <div class="add-box"><input type="text" id="newSite" class="add-input" placeholder="اسم العهدة..."><button class="add-btn" onclick="App.add('site')">إضافة</button></div>
+
+    <label>🚔 عهد الدورية (<input type="text" id="carId" value="W00492" style="width:70px; display:inline-block; padding:5px; text-align:center;">):</label>
+    <div id="carList"></div>
+    <div class="add-box"><input type="text" id="newCar" class="add-input" placeholder="اسم العهدة..."><button class="add-btn" onclick="App.add('car')">إضافة</button></div>
+
+    <label>ملاحظ النوبة ✍️:</label>
+    <input type="text" id="s_sv" placeholder="الاسم..." onchange="App.save('s_sv',this.value)">
+  </div>
+
+  <div id="rain" class="section-view">
+    <button class="back-btn" onclick="App.nav('mainMenu')">🏠 القائمة الرئيسية</button>
+    <div class="header-title">⛈️ تقرير الحالة المطرية</div>
+
+    <label>📍 الموقع:</label>
+    <input type="text" id="r_loc" placeholder="الموقع..." onchange="App.save('r_loc',this.value)">
+    
+    <div class="row-select">
+      <div><label>الوردية:</label><select id="r_shift"><option>الأولى</option><option>الثانية</option><option selected>الثالثة</option><option>الرابعة</option></select></div>
+      <div><label>الوقت:</label><input type="time" id="r_time"></div>
+    </div>
+
+    <label>☔️ الحالة:</label>
+    <select id="r_cond"><option>أمطار خفيفة 🌦️</option><option>أمطار متوسطة 🌧️</option><option selected>أمطار غزيرة ⛈️</option><option>سيول 🌊</option><option>غبار 🌪️</option><option>توقف الأمطار ☁️</option></select>
+
+    <label>⛔️ ملاحظات:</label>
+    <textarea id="r_note" rows="2">بدون ملاحظات</textarea>
+
+    <label>👮‍♂️ ملاحظ الوردية:</label>
+    <input type="text" id="r_sv" placeholder="الاسم..." onchange="App.save('r_sv',this.value)">
+  </div>
+
+  <div id="visit" class="section-view">
+    <button class="back-btn" onclick="App.nav('mainMenu')">🏠 القائمة الرئيسية</button>
+    <div class="header-title">✒️ تقرير زيارة تفتيشية</div>
+
+    <label>الموضوع:</label>
+    <input type="text" id="v_sub" value="زيارة تفتيشية مفتش الأسلحة" onchange="App.save('v_sub',this.value)">
+
+    <label>الموقع:</label>
+    <input type="text" id="v_loc" placeholder="الموقع..." onchange="App.save('v_loc',this.value)">
+
+    <div class="row-select">
+      <div><label>دخول:</label><input type="time" id="v_in"></div>
+      <div><label>خروج:</label><input type="time" id="v_out"></div>
+    </div>
+
+    <label>التقرير:</label>
+    <textarea id="v_body" rows="4" placeholder="التفاصيل..."></textarea>
+
+    <label>معد التقرير:</label>
+    <input type="text" id="v_rep" placeholder="الاسم..." onchange="App.save('v_rep',this.value)">
+  </div>
+</div>
+
+<div id="bar" class="action-bar">
+  <button class="big-btn" onclick="App.gen()">📋 نسخ التقرير</button>
+</div>
+
+<script>
+// تعريف كائن التطبيق بشكل عام لضمان الوصول إليه
+window.App = (function() {
+  
+  // بيانات افتراضية
+  var defSite = [
+    {n:"كاشف المتفجرات 💣",c:1}, {n:"كاشف المعادن 🔍",c:1}, {n:"مسدس جلوك 💥",c:2},
+    {n:"طلقات مسدس 💥",c:56}, {n:"أجهزة فورآ 📟",c:1}, {n:"شاحن 🔌",c:1},
+    {n:"كشافات يدوية 🔦",c:2}, {n:"ستر واقية 🌧️",c:3}, {n:"صندوق الأسلحة ⚔️",c:2}
+  ];
+  var defCar = [
+    {n:"اشتراك بطارية 🔋",c:0,chk:true}, {n:"عدة 🛠️",c:0,chk:true},
+    {n:"مثلث سلامة 🚧",c:0,chk:true}, {n:"إسعافات 🚑",c:0,chk:true},
+    {n:"أقماع 🚧",c:4}, {n:"طفاية حريق 🧯",c:1}
+  ];
+
+  // مخزن مؤقت في حال فشل التخزين المحلي
+  var memStore = {};
+  var siteData = [], carData = [];
+  var currSec = 'mainMenu';
+
+  // دوال مساعدة للتخزين الآمن
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch(e) { return memStore[key]; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, val); } catch(e) { memStore[key] = val; }
+  }
+
+  // التهيئة
+  function init() {
+    try {
+      var s = safeGet('siteData');
+      var c = safeGet('carData');
+      siteData = s ? JSON.parse(s) : JSON.parse(JSON.stringify(defSite));
+      carData = c ? JSON.parse(c) : JSON.parse(JSON.stringify(defCar));
+    } catch(e) {
+      siteData = JSON.parse(JSON.stringify(defSite));
+      carData = JSON.parse(JSON.stringify(defCar));
+    }
+    
+    render('site', siteData);
+    render('car', carData);
+
+    // استعادة الحقول النصية
+    setV('s_sv'); setV('r_loc'); setV('r_sv'); setV('v_sub'); setV('v_loc'); setV('v_rep');
+  }
+
+  function setV(id) {
+    var v = safeGet(id);
+    if(v && document.getElementById(id)) document.getElementById(id).value = v;
+  }
+
+  // التنقل
+  function nav(id) {
+    var secs = document.querySelectorAll('.section-view');
+    for(var i=0; i<secs.length; i++) secs[i].classList.remove('active');
+    document.getElementById(id).classList.add('active');
+    currSec = id;
+    
+    var bar = document.getElementById('bar');
+    if(id === 'mainMenu') bar.classList.remove('show');
+    else bar.classList.add('show');
+
+    // تحديث الوقت
+    if(id !== 'mainMenu') {
+      var now = new Date();
+      var t = ("0"+now.getHours()).slice(-2) + ":" + ("0"+now.getMinutes()).slice(-2);
+      if(document.getElementById('r_time')) document.getElementById('r_time').value = t;
+      if(document.getElementById('v_in')) document.getElementById('v_in').value = t;
+    }
+  }
+
+  // إدارة القوائم
+  function render(type, data) {
+    var div = document.getElementById(type+'List');
+    div.innerHTML = "";
+    data.forEach(function(item, idx) {
+      var html = '<div class="item-row"><button class="del-btn" onclick="App.del(\''+type+'\','+idx+')">&times;</button>';
+      html += '<span class="item-name">' + item.n + '</span>';
+      
+      if(item.chk) {
+        html += '<input type="checkbox" class="custom-chk" onchange="App.upd(\''+type+'\','+idx+',this.checked,1)" '+(item.checked?'checked':'')+'>';
+      } else {
+        html += '<div class="controls"><button class="btn-c btn-minus" onclick="App.upd(\''+type+'\','+idx+',-1,0)">-</button>';
+        html += '<span class="val-c">' + item.c + '</span>';
+        html += '<button class="btn-c btn-plus" onclick="App.upd(\''+type+'\','+idx+',1,0)">+</button></div>';
+      }
+      html += '</div>';
+      div.innerHTML += html;
+    });
+  }
+
+  function upd(type, idx, val, isChk) {
+    var arr = type === 'site' ? siteData : carData;
+    if(isChk) arr[idx].checked = val;
+    else if(arr[idx].c + val >= 0) arr[idx].c += val;
+    
+    safeSet(type+'Data', JSON.stringify(arr));
+    render(type, arr);
+  }
+
+  function add(type) {
+    var inp = document.getElementById(type==='site'?'newSite':'newCar');
+    var val = inp.value.trim();
+    if(!val) return;
+    var arr = type === 'site' ? siteData : carData;
+    arr.push({n:val, c:1});
+    safeSet(type+'Data', JSON.stringify(arr));
+    render(type, arr);
+    inp.value = "";
+  }
+
+  function del(type, idx) {
+    if(!confirm("حذف؟")) return;
+    var arr = type === 'site' ? siteData : carData;
+    arr.splice(idx, 1);
+    safeSet(type+'Data', JSON.stringify(arr));
+    render(type, arr);
+  }
+
+  function cnt(id, v) {
+    var el = document.getElementById(id);
+    var c = parseInt(el.innerText);
+    if(c+v >= 0) el.innerText = c+v;
+  }
+
+  function save(key, val) {
+    safeSet(key, val);
+  }
+
+  // التوليد والنسخ
+  function gen() {
+    var txt = "";
+    var d = new Date();
+    var days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    var dateStr = d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
+    var dayStr = days[d.getDay()];
+
+    if(currSec === 'shift') {
+      txt = "📃 تقرير استلام - الوردية " + document.getElementById('s_shift').value + "\n\n";
+      txt += "‏𖦹 دائرة الأمن الصناعي بالمدينة المنورة 𖦹\nقسم أمن التوزيع والنقل والخدمات\n🏬 محطة تحويل شرق المدينة\n\n";
+      txt += "اليوم: " + dayStr + " 📅\nالتاريخ: " + dateStr + "\n";
+      txt += "الوردية: " + document.getElementById('s_shift').value + "\nالفترة: " + document.getElementById('s_period').value + "\n\n";
+      txt += "👥 القوة البشرية:\nالعدد الكلي: [" + document.getElementById('s_tot').innerText + "]\n";
+      txt += "التواجد الفعلي: [" + document.getElementById('s_pre').innerText + "] ✅\n";
+      var p = document.getElementById('s_pNames').value; if(p) txt += "👮‍♂️ " + p + "\n";
+      txt += "غياب/إجازة: [" + document.getElementById('s_abs').innerText + "]\n";
+      var a = document.getElementById('s_aNames').value; if(a) txt += "🚫 " + a + "\n";
+      txt += "\n📍 عهد الموقع:\n";
+      siteData.forEach(function(i){ txt += "• " + i.n + ": [" + i.c + "]\n"; });
+      txt += "\n🚔 دورية ("+document.getElementById('carId').value+"):\n";
+      carData.forEach(function(i){
+        if(i.chk) { if(i.checked) txt += "✅ " + i.n + "\n"; }
+        else { txt += "• " + i.n + ": [" + i.c + "]\n"; }
+      });
+      txt += "\nملاحظ النوبة ✍️:\n" + (document.getElementById('s_sv').value || "....................");
+    } 
+    else if(currSec === 'rain') {
+      txt = "*تقرير الحالة المطرية*\n\n🌧️ *الحالة المطرية*:\n\n📍 *الموقع*: "+document.getElementById('r_loc').value+"\n";
+      txt += "🗓 *اليوم*: "+dayStr+"\n📆 *التاريخ*: "+dateStr+"\n🔹 *الوردية*: "+document.getElementById('r_shift').value+"\n⏰ *الوقت*: "+document.getElementById('r_time').value+"\n\n";
+      txt += "☔️ *الحالة*\n🔹 "+document.getElementById('r_cond').value+"\n\n⛔️ *ملاحظات*\n🔹 "+document.getElementById('r_note').value+"\n\n\n🚔 *ملاحظ الوردية*:\n👮‍♂️ "+document.getElementById('r_sv').value;
+    }
+    else if(currSec === 'visit') {
+      txt = "✒️ *تقرير زيارة تفتيشية امنية*\n\n*✳️ الموضوع:* "+document.getElementById('v_sub').value+"\n";
+      txt += "🗓 *اليوم*: "+dayStr+"\n📆 *التاريخ*: "+dateStr+"\n📍 *الموقع*: "+document.getElementById('v_loc').value+"\n\n";
+      txt += "ساعة الدخول: "+document.getElementById('v_in').value+"\nساعة الخروج: "+document.getElementById('v_out').value+"\n\n";
+      txt += "🗒 *التقرير*:\n"+(document.getElementById('v_body').value||"لا يوجد")+"\n\nهذا للعلم\n\n📝 معد التقرير\n*"+document.getElementById('v_rep').value+"*";
+    }
+
+    copyTxt(txt);
+  }
+
+  function copyTxt(text) {
+    // طريقة النسخ المتوافقة مع الجميع
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      var al = document.getElementById('alertBox');
+      al.classList.add('show');
+      setTimeout(function(){ al.classList.remove('show'); }, 2000);
+    } catch(e) {
+      alert("تعذر النسخ التلقائي. يرجى النسخ يدوياً.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  return {
+    init: init, nav: nav, render: render, upd: upd,
+    add: add, del: del, cnt: cnt, save: save, gen: gen
+  };
+
+})();
+
+// تشغيل التطبيق
+window.onload = function() { App.init(); };
+
+</script>
+</body>
+</html>
